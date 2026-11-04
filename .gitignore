@@ -8,3 +8,4 @@ obj/
 *.rsuser
 TestResults/
 *.log
+.env

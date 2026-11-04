@@ -43,8 +43,9 @@ docker compose ps
 curl.exe -s http://localhost:8080/metrics | Select-String "http_requests_received_total" | Select-Object -First 2
 curl.exe -s http://localhost:9090/api/v1/targets   # both jobs "health":"up"
 powershell -File .\scripts\generate-traffic.ps1    # ~3 minutes of traffic + errors
-curl.exe -s -u admin:grafana-local http://localhost:3000/api/datasources/uid/prometheus/health
-curl.exe -s -u admin:grafana-local "http://localhost:3000/api/prometheus/grafana/api/v1/rules"
+# Grafana admin password is GRAFANA_ADMIN_PASSWORD in .env. Do not paste it here.
+curl.exe -s -u "admin:$env:GRAFANA_ADMIN_PASSWORD" http://localhost:3000/api/datasources/uid/prometheus/health
+curl.exe -s -u "admin:$env:GRAFANA_ADMIN_PASSWORD" "http://localhost:3000/api/prometheus/grafana/api/v1/rules"
 ```
 
 Observed results:

@@ -63,9 +63,18 @@ Troubleshooting:
 
 Prerequisite: Docker Desktop running.
 
+Copy `.env.example` to `.env` and set the two passwords before the first start. `.env` is gitignored. If a Postgres volume already exists, `POSTGRES_PASSWORD` must match the password that volume was initialized with, or run `docker compose down -v` first.
+
 ```powershell
+Copy-Item .env.example .env
 docker compose up -d --build
 docker compose ps
+```
+
+For `dotnet run` against that Postgres, store the connection string in user secrets (not in `appsettings.json`):
+
+```powershell
+dotnet user-secrets set "ConnectionStrings:Db" "Host=localhost;Port=5432;Database=hellologging;Username=hellologging;Password=<POSTGRES_PASSWORD from .env>" --project .\HelloLogging\HelloLogging.csproj
 ```
 
 `docker compose ps` should show `db` and `redis` as `(healthy)` and `api` as `Up`. The API only starts after both dependencies report healthy (`depends_on` with `condition: service_healthy`).
@@ -95,7 +104,7 @@ curl.exe -s -i http://localhost:8080/products   # 1st call: X-Cache: MISS, ~500m
 | `db` | `postgres:17-alpine` | Data persisted in the `pgdata` volume; healthcheck `pg_isready` |
 | `redis` | `redis:7-alpine` | Healthcheck `redis-cli ping`; reused in Week 2 for caching |
 | `prometheus` | `prom/prometheus:v3.13.0` | Scrapes `api:8080/metrics` every 5s; config bind-mounted from `monitoring/prometheus/` |
-| `grafana` | `grafana/grafana:13.0.3` | Datasource, dashboard, and alert rule provisioned from `monitoring/grafana/`; login `admin` / `grafana-local` |
+| `grafana` | `grafana/grafana:13.0.3` | Datasource, dashboard, and alert rule provisioned from `monitoring/grafana/`; login `admin` / `GRAFANA_ADMIN_PASSWORD` from `.env` |
 
 ### View container logs
 
@@ -143,7 +152,7 @@ Then open:
 
 | URL | What you see |
 | --- | --- |
-| `http://localhost:3000/d/hellologging-monitoring` | Dashboard **HelloLogging — Requests & Errors** (login `admin` / `grafana-local`) |
+| `http://localhost:3000/d/hellologging-monitoring` | Dashboard **HelloLogging — Requests & Errors** (login `admin` / `GRAFANA_ADMIN_PASSWORD` from `.env`) |
 | `http://localhost:3000/alerting/list` | Alert rule **High 5xx error rate** — fires when 5xx rate exceeds 0.05 req/s for one 10s evaluation |
 | `http://localhost:9090/targets` | Prometheus scrape targets (`hellologging-api` must be UP) |
 
