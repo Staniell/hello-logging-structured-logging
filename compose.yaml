@@ -8,8 +8,10 @@ services:
     image: hellologging-api:local
     ports:
       - "8080:8080"
+    env_file:
+      - .env
     environment:
-      ConnectionStrings__Db: "Host=db;Port=5432;Database=hellologging;Username=hellologging;Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}"
+      ConnectionStrings__Db: "Host=db;Port=5432;Database=hellologging;Username=hellologging"
       ConnectionStrings__Redis: "redis:6379"
     depends_on:
       db:
@@ -19,9 +21,10 @@ services:
 
   db:
     image: postgres:17-alpine
+    env_file:
+      - .env
     environment:
       POSTGRES_USER: hellologging
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: hellologging
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U hellologging -d hellologging"]
@@ -60,9 +63,10 @@ services:
     image: grafana/grafana:13.0.3
     ports:
       - "3000:3000"
+    env_file:
+      - .env
     environment:
       GF_SECURITY_ADMIN_USER: admin
-      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Set GRAFANA_ADMIN_PASSWORD in .env}
     volumes:
       # Everything is provisioned as code: datasource, dashboard, and alert rule.
       - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro

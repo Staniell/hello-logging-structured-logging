@@ -19,6 +19,14 @@ builder.Host.UseSerilog((context, services, loggerConfiguration) =>
 // DB and Redis are optional: without connection strings (plain `dotnet run`) the app
 // registers no checks and /health still reports Healthy.
 var dbConnectionString = builder.Configuration.GetConnectionString("Db");
+var postgresPassword = builder.Configuration["POSTGRES_PASSWORD"];
+if (!string.IsNullOrWhiteSpace(dbConnectionString)
+    && !string.IsNullOrWhiteSpace(postgresPassword)
+    && dbConnectionString.IndexOf("Password=", StringComparison.OrdinalIgnoreCase) < 0)
+{
+    dbConnectionString += $";Password={postgresPassword}";
+}
+
 var redisConnectionString = builder.Configuration.GetConnectionString("Redis");
 
 var healthChecks = builder.Services.AddHealthChecks();
